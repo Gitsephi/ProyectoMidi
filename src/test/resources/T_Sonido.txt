@@ -1,0 +1,8 @@
+SONIDO (
+    id_sonido        INTEGER      PRIMARY KEY,
+    nombre           TEXT         NOT NULL,
+    tipo             TEXT         NOT NULL,   
+    nota_midi        INTEGER,                
+    ruta_archivo     TEXT,                   
+    es_predeterminado INTEGER     NOT NULL   
+)

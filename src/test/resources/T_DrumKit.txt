@@ -1,0 +1,6 @@
+DRUM_KIT (
+    id_kit           INTEGER      PRIMARY KEY,
+    nombre           TEXT         NOT NULL,
+    fecha_creacion   TEXT,        
+    fecha_actualizacion TEXT
+)

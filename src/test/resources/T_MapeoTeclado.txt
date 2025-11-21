@@ -1,0 +1,10 @@
+MAPEO_TECLADO (
+    id_mapeo         INTEGER      PRIMARY KEY,
+    id_kit           INTEGER      NOT NULL,
+    id_sonido        INTEGER      NOT NULL,
+    tecla            TEXT         NOT NULL,
+    velocidad        INTEGER,
+    FOREIGN KEY (id_kit)    REFERENCES DRUM_KIT(id_kit),
+    FOREIGN KEY (id_sonido) REFERENCES SONIDO(id_sonido),
+    UNIQUE (id_kit, tecla)  
+)
