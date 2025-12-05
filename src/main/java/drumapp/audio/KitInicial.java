@@ -1,6 +1,6 @@
 package drumapp.audio;
 
-public class KitInicial {
+public class KitInicial { 
 
     public void reproducirCaja(MidiPlayer midi) {
         midi.reproducirCaja();

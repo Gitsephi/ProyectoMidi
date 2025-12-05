@@ -1,4 +1,4 @@
-package drumapp;
+package drumapp.ui;
 
 import drumapp.audio.KitInicial;
 import drumapp.audio.MidiPlayer;

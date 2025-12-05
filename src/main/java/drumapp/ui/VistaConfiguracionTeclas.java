@@ -1,4 +1,4 @@
-package drumapp;
+package drumapp.ui;
 
 import drumapp.dao.ConfiguracionKit;
 import javafx.geometry.Insets;

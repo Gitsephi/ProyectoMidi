@@ -11,7 +11,7 @@ public class MidiPlayer {
 		try {
 			sintetizador = MidiSystem.getSynthesizer();
 			sintetizador.open();
-			drums = sintetizador.getChannels()[9]; 
+			drums = sintetizador.getChannels()[9];
 		} catch (Exception e) {
 			throw new RuntimeException("Error en el MIDI", e);
 		}
@@ -22,18 +22,17 @@ public class MidiPlayer {
 		drums.noteOff(nota);
 	}
 
-	
 	public void reproducirBombo() {
 		reproducirInstrumento(36);
 	}
 
 	public void reproducirCaja() {
 		reproducirInstrumento(38);
-	} 
+	}
 
 	public void reproducirPlatillo() {
 		reproducirInstrumento(49);
-	} 
+	}
 
 	public void close() {
 		if (sintetizador != null && sintetizador.isOpen())
