@@ -1,13 +1,16 @@
 package drumapp.ui;
 
 import drumapp.audio.MidiPlayer;
+import drumapp.helpers.HelpersGlobales;
 import drumapp.modelo.DrumKit;
 import drumapp.modelo.MapeoTeclado;
 import drumapp.modelo.Sonido;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import drumapp.helpers.ReproductorAudioHelper;
 
 public class VistaTocar {
 
@@ -33,22 +36,24 @@ public class VistaTocar {
 
         Label mapeos = new Label(sb.toString());
 
-        // SOLO una escena y un root
-        VBox raizEscena = new VBox(10, titulo, mapeos);
+        Button btnVolver = HelpersGlobales.crearBotonVolver(stage, () -> {
+            midi.close();
+        });
+
+        VBox raizEscena = new VBox(15, titulo, mapeos, btnVolver);
         raizEscena.setStyle("-fx-padding: 20;");
+        raizEscena.setFocusTraversable(true);
 
         Scene scene = new Scene(raizEscena, 600, 400);
 
-        // Manejador de teclado
+        
         scene.setOnKeyPressed(e -> {
-            String textoTecla = e.getText(); // más cómodo que getCode().toString()
-
-            if (textoTecla == null || textoTecla.isEmpty()) {
+            String textoTecla = e.getText();
+            if (textoTecla == null || textoTecla.isEmpty())
                 return;
-            }
 
             char tecla = Character.toUpperCase(textoTecla.charAt(0));
-            Sonido sonido = kit.obtenerSonidoPorTecla(tecla); // obtengo el sonido que corresponde a la tecla presionada
+            Sonido sonido = kit.obtenerSonidoPorTecla(tecla);
 
             if (sonido == null) {
                 System.out.println("No hay sonido para la tecla: " + tecla);
@@ -57,14 +62,15 @@ public class VistaTocar {
 
             if (sonido.getTipo() == Sonido.TipoSonido.MIDI && sonido.getNotaMidi() != null) {
                 midi.reproducirInstrumento(sonido.getNotaMidi());
-            } else {
-                System.out.println("Sonido de archivo aún no implementado.");
+            } else if (sonido.getTipo() == Sonido.TipoSonido.ARCHIVO && sonido.getRutaArchivo() != null) {
+                ReproductorAudioHelper.reproducirAudio(sonido.getRutaArchivo());
             }
         });
 
         stage.setScene(scene);
         stage.setTitle("DrumApp - Tocar kit");
         stage.show();
-        raizEscena.requestFocus(); // para que el teclado funcione
+
+        raizEscena.requestFocus(); 
     }
 }

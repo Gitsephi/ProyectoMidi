@@ -1,178 +1,161 @@
 package drumapp.ui;
 
+import drumapp.dao.impl.DrumKitDaoSqlite;
 import drumapp.modelo.DrumKit;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import drumapp.dao.impl.DrumKitDaoSqlite;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-
-import javafx.scene.layout.HBox;
-import javafx.scene.control.Button;
-import javafx.geometry.Insets;
-
-import javafx.scene.control.TextInputDialog;
-
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-
 public class VistaSeleccionKit {
 
-	private DrumKitDaoSqlite drumkitdao = new DrumKitDaoSqlite();
-	private TableView<DrumKit> tablaDrumkit = new TableView<>();
-	private Stage stage;
+	private final DrumKitDaoSqlite drumkitdao = new DrumKitDaoSqlite();
+	private final TableView<DrumKit> tablaDrumkit = new TableView<>();
+	private final Stage stage;
 
 	public VistaSeleccionKit(Stage stage) {
 		this.stage = stage;
+
 		Label lSelecKit = new Label("Selecciona un kit:");
 
+		//Tabla 
 		TableColumn<DrumKit, String> colNombre = new TableColumn<>("Nombre");
 		colNombre.setPrefWidth(300);
 		colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-
 		tablaDrumkit.getColumns().add(colNombre);
 
-		cargarKits(); // Asi cargo los kits al iniciar la vista
+		cargarKits();
 
+		//Botones 
 		Button btnNuevo = new Button("Nuevo Kit");
+		Button btnEditar = new Button("Editar Kit");
+		Button btnEliminar = new Button("Eliminar Kit");
+		Button btnTocar = new Button("Tocar Kit");
+		Button btnSonidos = new Button("Sonidos");
 
-		btnNuevo.setOnAction(e -> {
+		// Al inicio los deshabilito(Isidoro)
+		btnEditar.setDisable(true);
+		btnEliminar.setDisable(true);
+		btnTocar.setDisable(true);
 
-			TextInputDialog dialogo = new TextInputDialog();
-			dialogo.setTitle("Nuevo Kit");
-			dialogo.setHeaderText("Crear nuevo kit:");
-			dialogo.setContentText("Nombre del kit:");
-
-			var resultadoCrear = dialogo.showAndWait(); // mostramos el dialogo y esperamos la respuesta
-			if (resultadoCrear.isPresent()) {
-				String nombre = resultadoCrear.get();
-
-				DrumKit nuevoKit = new DrumKit(nombre);
-
-				if (!nombre.trim().isEmpty()) {
-					try {
-						drumkitdao.crear(nuevoKit);
-						cargarKits();
-					} catch (Exception en) {
-						en.printStackTrace();
-					}
-				}
-			}
+		// Deshabilito cuando es necesario
+		tablaDrumkit.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+			boolean haySeleccion = (newSel != null);
+			btnEditar.setDisable(!haySeleccion);
+			btnEliminar.setDisable(!haySeleccion);
+			btnTocar.setDisable(!haySeleccion);
 		});
 
-		Button btnEditar = new Button("Editar Kit");
+		// ACCIONES//
+
+		btnNuevo.setOnAction(e -> crearKit());
+
 		btnEditar.setOnAction(e -> {
 			DrumKit kitSeleccionado = obtenerKitSeleccionado();
-			if (kitSeleccionado == null) {
-				Alert alerta = new Alert(Alert.AlertType.ERROR);
-				alerta.setTitle("Editar Kit");
-				alerta.setHeaderText("");
-				alerta.setContentText("Selecciona un kit para editar.");
-				alerta.showAndWait();
+			if (kitSeleccionado == null)
 				return;
-			}
+
 			try {
-
 				DrumKit completo = drumkitdao.obtener(kitSeleccionado.getIdKit());
-				if (completo == null) {
-					return;
+				if (completo != null) {
+					new VistaConfigurarKit(stage, completo);
 				}
-				new VistaConfigurarKit(this.stage, completo);
-
-			} catch (Exception ep) {
-				ep.printStackTrace();
+			} catch (Exception ex) {
+				ex.printStackTrace();
+				new Alert(Alert.AlertType.ERROR, "Error cargando el kit para editar.").showAndWait();
 			}
-
 		});
-
-		Button btnEliminar = new Button("Eliminar Kit");
 
 		btnEliminar.setOnAction(e -> {
 			DrumKit kitSeleccionado = obtenerKitSeleccionado();
-
-			if (kitSeleccionado == null) {
-				Alert alerta = new Alert(Alert.AlertType.ERROR);
-				alerta.setTitle("Error");
-				alerta.setHeaderText("No se ha seleccionado ningún kit");
-				alerta.setContentText("Selecciona un kit para eliminar.");
-				alerta.showAndWait();
+			if (kitSeleccionado == null)
 				return;
-			}
 
-			Alert alertaConfirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-			alertaConfirmacion.setTitle("Confirmar eliminación");
-			alertaConfirmacion.setHeaderText("¿Estás seguro de eliminar el kit " + kitSeleccionado.getNombre() + "?");
-			alertaConfirmacion.setContentText("Esta acción no se puede deshacer.");
+			Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+			confirm.setTitle("Confirmar eliminación");
+			confirm.setHeaderText("¿Eliminar el kit \"" + kitSeleccionado.getNombre() + "\"?");
+			confirm.setContentText("Esta acción no se puede deshacer.");
 
-			var resultadoEliminar = alertaConfirmacion.showAndWait();
-			if (resultadoEliminar.isPresent() && resultadoEliminar.get() == ButtonType.OK) {
+			var res = confirm.showAndWait();
+			if (res.isPresent() && res.get() == ButtonType.OK) {
 				try {
 					drumkitdao.borrar(kitSeleccionado.getIdKit());
 					cargarKits();
+					tablaDrumkit.getSelectionModel().clearSelection(); // evita selección fantasma
 				} catch (Exception ex) {
 					ex.printStackTrace();
+					new Alert(Alert.AlertType.ERROR, "Error eliminando el kit.").showAndWait();
 				}
 			}
 		});
 
-		Button btnTocar = new Button("Tocar Kit");
 		btnTocar.setOnAction(e -> {
 			DrumKit kitSeleccionado = obtenerKitSeleccionado();
-			if (kitSeleccionado == null) {
-				Alert alerta = new Alert(Alert.AlertType.ERROR);
-				alerta.setTitle("Tocar Kit");
-				alerta.setHeaderText("");
-				alerta.setContentText("Selecciona un kit para tocar.");
-				alerta.showAndWait();
+			if (kitSeleccionado == null)
 				return;
-			}
+
 			try {
 				DrumKit completo = drumkitdao.obtener(kitSeleccionado.getIdKit());
 
 				if (completo == null) {
-					Alert alerta = new Alert(Alert.AlertType.ERROR);
-					alerta.setTitle("Tocar Kit");
-					alerta.setHeaderText("No se ha cargado el kit");
-					alerta.setContentText("Sigue sin cargarse el kit");
-					alerta.showAndWait();
+					new Alert(Alert.AlertType.ERROR, "No se ha podido cargar el kit.").showAndWait();
 					return;
 				}
 
 				if (completo.getMapeos() == null || completo.getMapeos().isEmpty()) {
-					Alert alerta = new Alert(Alert.AlertType.ERROR);
-					alerta.setTitle("Tocar Kit");
-					alerta.setHeaderText("El kit no tiene teclas asignadas");
-					alerta.setContentText("Debes asignar teclas al kit");
-					alerta.showAndWait();
+					new Alert(Alert.AlertType.ERROR, "El kit no tiene teclas asignadas.").showAndWait();
 					return;
 				}
-				new VistaTocar(this.stage, completo);
-			} catch (Exception en) {
-				en.printStackTrace();
-			}
 
+				new VistaTocar(stage, completo);
+
+			} catch (Exception ex) {
+				ex.printStackTrace();
+				new Alert(Alert.AlertType.ERROR, "Error cargando el kit para tocar.").showAndWait();
+			}
 		});
 
-		Button btnSonidos = new Button("Sonidos");
 		btnSonidos.setOnAction(e -> new VistaSonidos(stage));
 
+		// LAYOUT
 		HBox hbox = new HBox(10, btnNuevo, btnEditar, btnEliminar, btnTocar, btnSonidos);
 		hbox.setPadding(new Insets(10));
 
-		VBox vbox = new VBox(10, lSelecKit, tablaDrumkit, hbox);
-		vbox.setPadding(new Insets(10));
+		VBox root = new VBox(10, lSelecKit, tablaDrumkit, hbox);
+		root.setPadding(new Insets(10));
 
-		Scene scene = new Scene(vbox, 600, 400);
+		Scene scene = new Scene(root, 600, 400);
 		stage.setScene(scene);
 		stage.setTitle("Selección de Kit");
 		stage.show();
+	}
 
+	private void crearKit() {
+		TextInputDialog dialogo = new TextInputDialog();
+		dialogo.setTitle("Nuevo Kit");
+		dialogo.setHeaderText("Crear nuevo kit");
+		dialogo.setContentText("Nombre del kit:");
+
+		var res = dialogo.showAndWait();
+		if (res.isEmpty())
+			return;
+
+		String nombre = res.get().trim();
+		if (nombre.isEmpty())
+			return;
+
+		try {
+			drumkitdao.crear(new DrumKit(nombre));
+			cargarKits();
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			new Alert(Alert.AlertType.ERROR, "Error creando el kit.").showAndWait();
+		}
 	}
 
 	private void cargarKits() {
@@ -180,13 +163,13 @@ public class VistaSeleccionKit {
 			var listaKits = drumkitdao.listar();
 			ObservableList<DrumKit> observableList = FXCollections.observableList(listaKits);
 			tablaDrumkit.setItems(observableList);
-
 		} catch (Exception e) {
 			e.printStackTrace();
+			new Alert(Alert.AlertType.ERROR, "Error cargando la lista de kits.").showAndWait();
 		}
 	}
 
-	private DrumKit obtenerKitSeleccionado() { // obtengo el kit
+	private DrumKit obtenerKitSeleccionado() {
 		return tablaDrumkit.getSelectionModel().getSelectedItem();
 	}
 }
