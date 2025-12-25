@@ -46,7 +46,6 @@ public class VistaTocar {
 
         Scene scene = new Scene(raizEscena, 600, 400);
 
-        
         scene.setOnKeyPressed(e -> {
             String textoTecla = e.getText();
             if (textoTecla == null || textoTecla.isEmpty())
@@ -71,6 +70,6 @@ public class VistaTocar {
         stage.setTitle("DrumApp - Tocar kit");
         stage.show();
 
-        raizEscena.requestFocus(); 
+        raizEscena.requestFocus();
     }
 }

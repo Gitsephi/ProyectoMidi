@@ -1,6 +1,6 @@
 package drumapp.ui;
 
-import drumapp.dao.impl.DrumKitDaoSqlite;
+import drumapp.service.DrumkitService;
 import drumapp.modelo.DrumKit;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,19 +11,23 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import drumapp.helpers.Navegador;
+import drumapp.helpers.GestorEventos;
+import drumapp.helpers.HelperDialogos;
 
 public class VistaSeleccionKit {
 
-	private final DrumKitDaoSqlite drumkitdao = new DrumKitDaoSqlite();
+	private final DrumkitService drumkitService = new DrumkitService();
 	private final TableView<DrumKit> tablaDrumkit = new TableView<>();
 	private final Stage stage;
 
 	public VistaSeleccionKit(Stage stage) {
 		this.stage = stage;
+		GestorEventos.alOcurrir(GestorEventos.KITS_CAMBIADOS, this::cargarKits);
 
 		Label lSelecKit = new Label("Selecciona un kit:");
 
-		//Tabla 
+		// Tabla
 		TableColumn<DrumKit, String> colNombre = new TableColumn<>("Nombre");
 		colNombre.setPrefWidth(300);
 		colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
@@ -31,7 +35,7 @@ public class VistaSeleccionKit {
 
 		cargarKits();
 
-		//Botones 
+		// Botones
 		Button btnNuevo = new Button("Nuevo Kit");
 		Button btnEditar = new Button("Editar Kit");
 		Button btnEliminar = new Button("Eliminar Kit");
@@ -61,13 +65,13 @@ public class VistaSeleccionKit {
 				return;
 
 			try {
-				DrumKit completo = drumkitdao.obtener(kitSeleccionado.getIdKit());
+				DrumKit completo = drumkitService.obtener(kitSeleccionado.getIdKit());
 				if (completo != null) {
-					new VistaConfigurarKit(stage, completo);
+					Navegador.irConfigurarKit(stage, completo);
 				}
 			} catch (Exception ex) {
 				ex.printStackTrace();
-				new Alert(Alert.AlertType.ERROR, "Error cargando el kit para editar.").showAndWait();
+				HelperDialogos.error("Error", "Error cargando el kit para editar.");
 			}
 		});
 
@@ -76,20 +80,15 @@ public class VistaSeleccionKit {
 			if (kitSeleccionado == null)
 				return;
 
-			Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-			confirm.setTitle("Confirmar eliminación");
-			confirm.setHeaderText("¿Eliminar el kit \"" + kitSeleccionado.getNombre() + "\"?");
-			confirm.setContentText("Esta acción no se puede deshacer.");
-
-			var res = confirm.showAndWait();
-			if (res.isPresent() && res.get() == ButtonType.OK) {
+			boolean confirm = HelperDialogos.confirm("Confirmar",
+					"¿Eliminar el kit \"" + kitSeleccionado.getNombre() + "\"?");
+			if (confirm) {
 				try {
-					drumkitdao.borrar(kitSeleccionado.getIdKit());
-					cargarKits();
-					tablaDrumkit.getSelectionModel().clearSelection(); // evita selección fantasma
+					drumkitService.borrar(kitSeleccionado.getIdKit());
+
 				} catch (Exception ex) {
 					ex.printStackTrace();
-					new Alert(Alert.AlertType.ERROR, "Error eliminando el kit.").showAndWait();
+					HelperDialogos.error("Error", "Error eliminando el kit.");
 				}
 			}
 		});
@@ -100,27 +99,27 @@ public class VistaSeleccionKit {
 				return;
 
 			try {
-				DrumKit completo = drumkitdao.obtener(kitSeleccionado.getIdKit());
+				DrumKit completo = drumkitService.obtener(kitSeleccionado.getIdKit());
 
 				if (completo == null) {
-					new Alert(Alert.AlertType.ERROR, "No se ha podido cargar el kit.").showAndWait();
+					HelperDialogos.error("Error", "No se ha podido cargar el kit.");
 					return;
 				}
 
 				if (completo.getMapeos() == null || completo.getMapeos().isEmpty()) {
-					new Alert(Alert.AlertType.ERROR, "El kit no tiene teclas asignadas.").showAndWait();
+					HelperDialogos.error("Error", "El kit no tiene teclas asignadas.");
 					return;
 				}
 
-				new VistaTocar(stage, completo);
+				Navegador.irTocar(stage, completo);
 
 			} catch (Exception ex) {
 				ex.printStackTrace();
-				new Alert(Alert.AlertType.ERROR, "Error cargando el kit para tocar.").showAndWait();
+				HelperDialogos.error("Error", "Error cargando el kit para tocar.");
 			}
 		});
 
-		btnSonidos.setOnAction(e -> new VistaSonidos(stage));
+		btnSonidos.setOnAction(e -> Navegador.irSonidos(stage));
 
 		// LAYOUT
 		HBox hbox = new HBox(10, btnNuevo, btnEditar, btnEliminar, btnTocar, btnSonidos);
@@ -150,22 +149,23 @@ public class VistaSeleccionKit {
 			return;
 
 		try {
-			drumkitdao.crear(new DrumKit(nombre));
-			cargarKits();
+			drumkitService.crear(new DrumKit(nombre));
+
 		} catch (Exception ex) {
 			ex.printStackTrace();
-			new Alert(Alert.AlertType.ERROR, "Error creando el kit.").showAndWait();
+			HelperDialogos.error("Error", "Error creando el kit.");
 		}
 	}
 
 	private void cargarKits() {
 		try {
-			var listaKits = drumkitdao.listar();
+			var listaKits = drumkitService.listar();
 			ObservableList<DrumKit> observableList = FXCollections.observableList(listaKits);
 			tablaDrumkit.setItems(observableList);
+			tablaDrumkit.getSelectionModel().clearSelection();
 		} catch (Exception e) {
 			e.printStackTrace();
-			new Alert(Alert.AlertType.ERROR, "Error cargando la lista de kits.").showAndWait();
+			HelperDialogos.error("Error", "Error cargando la lista de kits.");
 		}
 	}
 

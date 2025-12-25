@@ -1,9 +1,10 @@
 package drumapp.ui;
 
 import drumapp.audio.MidiPlayer;
-import drumapp.dao.impl.SonidoDaoSqlite;
+
 import drumapp.helpers.HelpersGlobales;
 import drumapp.modelo.Sonido;
+import drumapp.service.SonidoService;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -16,6 +17,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import drumapp.helpers.GestorEventos;
+import drumapp.helpers.HelperDialogos;
+
 import javax.sound.sampled.*;
 import java.io.File;
 import java.nio.file.Files;
@@ -25,117 +29,116 @@ import javax.sound.sampled.Clip;
 public class VistaSonidos {
 
 	private Stage stage;
-	private SonidoDaoSqlite daoSonido = new SonidoDaoSqlite();
+	private SonidoService sonidoService = new SonidoService();
 	private TableView<Sonido> tablaSonidos = new TableView<>();
 
-	
 	private final MidiPlayer midi = new MidiPlayer();
 	private Clip clipActual; // para parar el anterior si vuelves a darle play
 
-	
 	private final Image imgReproducir = HelpersGlobales.cargarImagen("/Iconos/Reproductor.png");
 
-	 public VistaSonidos(Stage stage) {
-	        this.stage = stage;
+	public VistaSonidos(Stage stage) {
+		this.stage = stage;
+		GestorEventos.alOcurrir(GestorEventos.SONIDOS_CAMBIADOS, this::cargarSonidos);
 
-	        Label titulo = new Label("Lista de sonidos");
-	        titulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+		Label titulo = new Label("Lista de sonidos");
+		titulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-	        // Columnas
-	        TableColumn<Sonido, String> colNombre = new TableColumn<>("Nombre");
-	        TableColumn<Sonido, Sonido.TipoSonido> colTipo = new TableColumn<>("Tipo");
-	        TableColumn<Sonido, Integer> colNota = new TableColumn<>("Nota MIDI");
-	        TableColumn<Sonido, String> colRuta = new TableColumn<>("Ruta archivo");
+		// Columnas
+		TableColumn<Sonido, String> colNombre = new TableColumn<>("Nombre");
+		TableColumn<Sonido, Sonido.TipoSonido> colTipo = new TableColumn<>("Tipo");
+		TableColumn<Sonido, Integer> colNota = new TableColumn<>("Nota MIDI");
+		TableColumn<Sonido, String> colRuta = new TableColumn<>("Ruta archivo");
 
-	        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-	        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-	        colNota.setCellValueFactory(new PropertyValueFactory<>("notaMidi"));
-	        colRuta.setCellValueFactory(new PropertyValueFactory<>("rutaArchivo"));
+		colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+		colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+		colNota.setCellValueFactory(new PropertyValueFactory<>("notaMidi"));
+		colRuta.setCellValueFactory(new PropertyValueFactory<>("rutaArchivo"));
 
-	        colNombre.setPrefWidth(180);
-	        colTipo.setPrefWidth(90);
-	        colNota.setPrefWidth(90);
-	        colRuta.setPrefWidth(180);
+		colNombre.setPrefWidth(180);
+		colTipo.setPrefWidth(90);
+		colNota.setPrefWidth(90);
+		colRuta.setPrefWidth(180);
 
-	        // Columna PLAY (icono por fila)
-	        TableColumn<Sonido, Void> colPlay = new TableColumn<>("");
-	        colPlay.setPrefWidth(60);
-	        colPlay.setCellFactory(tc -> new TableCell<>() {
+		// Columna PLAY (icono por fila)
+		TableColumn<Sonido, Void> colPlay = new TableColumn<>("");
+		colPlay.setPrefWidth(60);
+		colPlay.setCellFactory(tc -> new TableCell<>() {
 
-	            private final ImageView imageView = new ImageView(imgReproducir);
-	            private final Button btnPlay = new Button();
+			private final ImageView imageView = new ImageView(imgReproducir);
+			private final Button btnPlay = new Button();
 
-	            {
-	                imageView.setFitWidth(18);
-	                imageView.setFitHeight(18);
-	                imageView.setPreserveRatio(true);
+			{
+				imageView.setFitWidth(18);
+				imageView.setFitHeight(18);
+				imageView.setPreserveRatio(true);
 
-	                btnPlay.setGraphic(imageView);
-	                btnPlay.setStyle("-fx-background-color: transparent;");
-	                btnPlay.setFocusTraversable(false);
+				btnPlay.setGraphic(imageView);
+				btnPlay.setStyle("-fx-background-color: transparent;");
+				btnPlay.setFocusTraversable(false);
 
-	                btnPlay.setOnAction(e -> {
-	                    Sonido s = getTableView().getItems().get(getIndex());
-	                    reproducirSonido(s);
-	                });
-	            }
+				btnPlay.setOnAction(e -> {
+					Sonido s = getTableView().getItems().get(getIndex());
+					reproducirSonido(s);
+				});
+			}
 
-	            @Override
-	            protected void updateItem(Void item, boolean empty) {
-	                super.updateItem(item, empty);
+			@Override
+			protected void updateItem(Void item, boolean empty) {
+				super.updateItem(item, empty);
 
-	                if (empty) {
-	                    setGraphic(null);
-	                    return;
-	                }
+				if (empty) {
+					setGraphic(null);
+					return;
+				}
 
-	                // Opcional.. deshabilitar play si es ARCHIVO y no hay ruta
-	                Sonido s = getTableView().getItems().get(getIndex());
-	                boolean disable = (s.getTipo() == Sonido.TipoSonido.ARCHIVO) &&
-	                        (s.getRutaArchivo() == null || s.getRutaArchivo().isBlank());
-	                btnPlay.setDisable(disable);
+				// Opcional.. deshabilitar play si es ARCHIVO y no hay ruta
+				Sonido s = getTableView().getItems().get(getIndex());
+				boolean disable = (s.getTipo() == Sonido.TipoSonido.ARCHIVO) &&
+						(s.getRutaArchivo() == null || s.getRutaArchivo().isBlank());
+				btnPlay.setDisable(disable);
 
-	                setGraphic(btnPlay);
-	            }
-	        });
+				setGraphic(btnPlay);
+			}
+		});
 
-	        tablaSonidos.getColumns().addAll(colNombre, colTipo, colNota, colRuta, colPlay);
-	        cargarSonidos();
+		tablaSonidos.getColumns().addAll(colNombre, colTipo, colNota, colRuta, colPlay);
+		cargarSonidos();
 
-	        // Botones
-	        Button btnNuevoMidi = new Button("Nuevo Sonido MIDI");
-	        btnNuevoMidi.setOnAction(e -> crearSonidoMidi());
+		// Botones
+		Button btnNuevoMidi = new Button("Nuevo Sonido MIDI");
+		btnNuevoMidi.setOnAction(e -> crearSonidoMidi());
 
-	        Button btnEliminar = new Button("Eliminar Sonido");
-	        btnEliminar.setOnAction(e -> eliminarSonido());
+		Button btnEliminar = new Button("Eliminar Sonido");
+		btnEliminar.setOnAction(e -> eliminarSonido());
 
-	        Button btnImportar = new Button("Importar Sonido");
-	        btnImportar.setOnAction(e -> importarSonido());
+		Button btnImportar = new Button("Importar Sonido");
+		btnImportar.setOnAction(e -> importarSonido());
 
-	        // Con el helper
-	        
-	        Button btnVolver = HelpersGlobales.crearBotonVolver(stage, () -> {
-	            pararClip();
-	            midi.close();
-	        });
+		// Con el helper
 
-	        HBox botones = new HBox(10, btnNuevoMidi, btnEliminar, btnVolver, btnImportar);
-	        botones.setPadding(new Insets(10));
+		Button btnVolver = HelpersGlobales.crearBotonVolver(stage, () -> {
+			pararClip();
+			midi.close();
+		});
 
-	        VBox raiz = new VBox(10, titulo, tablaSonidos, botones);
-	        raiz.setPadding(new Insets(10));
+		HBox botones = new HBox(10, btnNuevoMidi, btnEliminar, btnVolver, btnImportar);
+		botones.setPadding(new Insets(10));
 
-	        Scene escena = new Scene(raiz, 700, 450);
-	        stage.setTitle("DrumApp - Sonidos");
-	        stage.setScene(escena);
-	        stage.show();
-	    }
+		VBox raiz = new VBox(10, titulo, tablaSonidos, botones);
+		raiz.setPadding(new Insets(10));
 
-	 //metodos
+		Scene escena = new Scene(raiz, 700, 450);
+		stage.setTitle("DrumApp - Sonidos");
+		stage.setScene(escena);
+		stage.show();
+	}
+
+	// metodos
 
 	private void cargarSonidos() {
 		try {
-			var listaSonidos = daoSonido.listar();
+			var listaSonidos = sonidoService.listar();
 			tablaSonidos.setItems(FXCollections.observableList(listaSonidos));
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -172,15 +175,15 @@ public class VistaSonidos {
 			if (nota < 0 || nota > 127)
 				throw new NumberFormatException();
 		} catch (NumberFormatException ex) {
-			new Alert(Alert.AlertType.ERROR, "La nota debe ser un número entre 0 y 127").showAndWait();
+			HelperDialogos.error("Error", "La nota debe ser un número entre 0 y 127");
 			return;
 		}
 
 		Sonido nuevo = new Sonido(nombre, nota, false);
 
 		try {
-			daoSonido.crear(nuevo);
-			cargarSonidos();
+			sonidoService.crear(nuevo);
+
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -190,20 +193,15 @@ public class VistaSonidos {
 		Sonido seleccionado = tablaSonidos.getSelectionModel().getSelectedItem();
 
 		if (seleccionado == null) {
-			new Alert(Alert.AlertType.ERROR, "Selecciona un sonido para eliminar.").showAndWait();
+			HelperDialogos.error("Error", "Selecciona un sonido para eliminar.");
 			return;
 		}
 
-		Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-		confirm.setTitle("Eliminar sonido");
-		confirm.setHeaderText("¿Eliminar el sonido \"" + seleccionado.getNombre() + "\"?");
-		confirm.setContentText("Esta acción no se puede deshacer.");
-
-		var res = confirm.showAndWait();
-		if (res.isPresent() && res.get() == ButtonType.OK) {
+		boolean confirm = HelperDialogos.confirm("Eliminar sonido",
+				"¿Eliminar el sonido \"" + seleccionado.getNombre() + "\"?");
+		if (confirm) {
 			try {
-				daoSonido.borrar(seleccionado.getIdSonido());
-				cargarSonidos();
+				sonidoService.borrar(seleccionado.getIdSonido());
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
@@ -211,106 +209,103 @@ public class VistaSonidos {
 	}
 
 	private void importarSonido() { // mi metodo para sonidos locales
-	    FileChooser fileChooser = new FileChooser();
-	    fileChooser.setTitle("Selecciona un archivo de sonido");
-	    fileChooser.getExtensionFilters().add(
-	        new FileChooser.ExtensionFilter("Archivos de sonido", "*.wav", "*.mp3")
-	    );
+		FileChooser fileChooser = new FileChooser();
+		fileChooser.setTitle("Selecciona un archivo de sonido");
+		fileChooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter("Archivos de sonido", "*.wav", "*.mp3"));
 
-	    File archivo = fileChooser.showOpenDialog(stage);
-	    if (archivo == null) return;
+		File archivo = fileChooser.showOpenDialog(stage);
+		if (archivo == null)
+			return;
 
-	    try {
-	        TextInputDialog dialogo = new TextInputDialog();
-	        dialogo.setTitle("Nombre del sonido");
-	        dialogo.setHeaderText("Introduce un nombre para el sonido");
-	        dialogo.setContentText("Nombre:");
+		try {
+			TextInputDialog dialogo = new TextInputDialog();
+			dialogo.setTitle("Nombre del sonido");
+			dialogo.setHeaderText("Introduce un nombre para el sonido");
+			dialogo.setContentText("Nombre:");
 
-	        var res = dialogo.showAndWait();
-	        if (res.isEmpty()) return; // canceló
+			var res = dialogo.showAndWait();
+			if (res.isEmpty())
+				return; // canceló
 
-	        String nombre = res.get().trim();
-	        if (nombre.isEmpty()) {
-	            new Alert(Alert.AlertType.ERROR, "El nombre no puede estar vacío").showAndWait();
-	            return;
-	        }
+			String nombre = res.get().trim();
+			if (nombre.isEmpty()) {
+				HelperDialogos.error("Error", "El nombre no puede estar vacío");
+				return;
+			}
 
-	        Path carpetaSonidosPropios = Path.of("sonidosPropios");
-	        Files.createDirectories(carpetaSonidosPropios); // por si ya existe no falla
-	        String nombreFinal = System.currentTimeMillis() + "_" + archivo.getName();
-	        Path archivoFinal = carpetaSonidosPropios.resolve(nombreFinal);
+			Path carpetaSonidosPropios = Path.of("sonidosPropios");
+			Files.createDirectories(carpetaSonidosPropios); // por si ya existe no falla
+			String nombreFinal = System.currentTimeMillis() + "_" + archivo.getName();
+			Path archivoFinal = carpetaSonidosPropios.resolve(nombreFinal);
 
-	        Files.copy(archivo.toPath(), archivoFinal); 
+			Files.copy(archivo.toPath(), archivoFinal);
 
-	        String rutaRelativa = "sonidosPropios/" + nombreFinal;
-	        Sonido nuevo = new Sonido(nombre, rutaRelativa, false);
+			String rutaRelativa = "sonidosPropios/" + nombreFinal;
+			Sonido nuevo = new Sonido(nombre, rutaRelativa, false);
 
-	        daoSonido.crear(nuevo);
-	        cargarSonidos();
+			sonidoService.crear(nuevo);
 
-	        new Alert(Alert.AlertType.INFORMATION, "Sonido importado correctamente").showAndWait();
+			HelperDialogos.informacion("Información", "Sonido importado correctamente");
 
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	        new Alert(Alert.AlertType.ERROR, "Error importando sonido: " + e.getMessage()).showAndWait();
-	    }
+		} catch (Exception e) {
+			e.printStackTrace();
+			HelperDialogos.error("Error", "Error importando sonido: " + e.getMessage());
+		}
 	}
 
-	
-	 private void reproducirSonido(Sonido s) {
-	        try {
-	            if (s == null) return;
+	private void reproducirSonido(Sonido s) {
+		try {
+			if (s == null)
+				return;
 
-	            if (s.getTipo() == Sonido.TipoSonido.MIDI) {
-	                if (s.getNotaMidi() == null) {
-	                    new Alert(Alert.AlertType.WARNING, "Este sonido MIDI no tiene nota asignada").showAndWait();
-	                    return;
-	                }
-	                midi.reproducirInstrumento(s.getNotaMidi());
-	                return;
-	            }
+			if (s.getTipo() == Sonido.TipoSonido.MIDI) {
+				if (s.getNotaMidi() == null) {
+					HelperDialogos.advertencia("Advertencia", "Este sonido MIDI no tiene nota asignada");
+					return;
+				}
+				midi.reproducirInstrumento(s.getNotaMidi());
+				return;
+			}
 
-	            // ARCHIVO
-	            String ruta = s.getRutaArchivo();
-	            if (ruta == null || ruta.isBlank()) {
-	                new Alert(Alert.AlertType.WARNING, "Este sonido no tiene ruta de archivo").showAndWait();
-	                return;
-	            }
+			// ARCHIVO
+			String ruta = s.getRutaArchivo();
+			if (ruta == null || ruta.isBlank()) {
+				HelperDialogos.advertencia("Advertencia", "Este sonido no tiene ruta de archivo");
+				return;
+			}
 
-	            reproducirWav(ruta);
+			reproducirWav(ruta);
 
-	        } catch (Exception ex) {
-	            ex.printStackTrace();
-	            new Alert(Alert.AlertType.ERROR, "No se pudo reproducir el sonido").showAndWait();
-	        }
-	    }
-
-	    private void reproducirWav(String rutaRelativa) throws Exception {
-	        pararClip();
-
-	        File archivo = new File(rutaRelativa);
-	        if (!archivo.exists()) {
-	            new Alert(Alert.AlertType.ERROR, "No existe el archivo:\n" + rutaRelativa).showAndWait();
-	            return;
-	        }
-
-	        AudioInputStream audio = AudioSystem.getAudioInputStream(archivo);
-	        clipActual = AudioSystem.getClip();
-	        clipActual.open(audio);
-	        clipActual.start();
-	    }
-
-	    private void pararClip() {
-	        try {
-	            if (clipActual != null) {
-	                clipActual.stop();
-	                clipActual.close();
-	                clipActual = null;
-	            }
-	        } catch (Exception ignored) {
-	        }
-	    }
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			HelperDialogos.error("Error", "No se pudo reproducir el sonido");
+		}
 	}
-	
-	
 
+	private void reproducirWav(String rutaRelativa) throws Exception {
+		pararClip();
+
+		File archivo = new File(rutaRelativa);
+		if (!archivo.exists()) {
+			HelperDialogos.error("Error", "No existe el archivo:\n" + rutaRelativa);
+			return;
+		}
+
+		AudioInputStream audio = AudioSystem.getAudioInputStream(archivo);
+		clipActual = AudioSystem.getClip();
+		clipActual.open(audio);
+		clipActual.start();
+	}
+
+	private void pararClip() {
+		try {
+			if (clipActual != null) {
+				clipActual.stop();
+				clipActual.close();
+				clipActual = null;
+			}
+		} catch (Exception ignored) {
+		}
+	}
+}

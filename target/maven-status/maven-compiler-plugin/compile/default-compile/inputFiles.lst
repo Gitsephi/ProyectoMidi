@@ -5,6 +5,8 @@ C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\d
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\dao\impl\DrumKitDaoSqlite.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\dao\impl\MapeoTecladoDaoSqlite.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\dao\impl\SonidoDaoSqlite.java
+C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\helpers\GestorEventos.java
+C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\helpers\HelperDialogos.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\helpers\HelpersGlobales.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\helpers\Navegador.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\helpers\ReproductorAudioHelper.java
@@ -16,7 +18,8 @@ C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\d
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\modelo\Sonido.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\pruebas\TestConexion.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\pruebas\TestSonidoDao.java
-C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\ui\VistaConfiguracionTeclas.java
+C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\service\DrumkitService.java
+C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\service\SonidoService.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\ui\VistaConfigurarKit.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\ui\VistaSeleccionKit.java
 C:\Users\User\Desktop\NuevoWorkspace\ShowMeYourMasterpieceEtapa1\src\main\java\drumapp\ui\VistaSonidos.java
