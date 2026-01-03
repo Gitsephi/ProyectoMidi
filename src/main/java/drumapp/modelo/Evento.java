@@ -2,118 +2,130 @@ package drumapp.modelo;
 
 public class Evento {
 
-	public enum TipoEvento {
-		SONIDO, SILENCIO
-	}
+    public enum TipoEvento {
+        SONIDO, SILENCIO
+    }
 
-	private int idEvento;
-	private int idComposicion; // FK A T_COMPOSICION
-	private long tMs; // tiempo desde inicio
-	private TipoEvento tipoEvento;
+    private int idEvento;
+    private int idComposicion; // FK -> T_Composicion (id_comp)
+    private long tMs;
+    private TipoEvento tipoEvento;
 
-	private Integer idSonido; // FK a T_Sonido (puede ser nulo)
-	private String tecla; // opcional
-	private Integer velocidad; // opcional
+    private Integer idSonido;
+    private String tecla;
+    private Integer velocidad;
 
-	private Sonido sonido;
+    private Sonido sonido;
 
-	public Evento() {
-	}
+    public Evento() {
 
-	// Constructor  para evento de sonido
-	public static Evento sonido(long tMs, int idComp, Sonido sonido, String tecla, Integer velocidad) {
-		Evento e = new Evento();
-		e.tMs = tMs;
-		e.idComposicion = idComp;
-		e.tipoEvento = TipoEvento.SONIDO;
-		e.sonido = sonido;
-		e.idSonido = (sonido != null ? sonido.getIdSonido() : null);
-		e.tecla = tecla;
-		e.velocidad = velocidad;
-		return e;
-	}
+    }
 
-	// Constructorpara silencio
-	public static Evento silencio(long tMs, int idComp, long duracionMs) {
-		Evento e = new Evento();
-		e.tMs = tMs;
-		e.idComposicion = idComp;
-		e.tipoEvento = TipoEvento.SILENCIO;
-		e.idSonido = null;
-		e.tecla = null;
-		e.velocidad = null;
-		
-		return e;
-	}
-	
+    public static Evento sonido(long tMs, int idComp, Sonido sonido, String tecla, Integer velocidad) {
+        Evento e = new Evento();
+        e.tMs = tMs;
+        e.idComposicion = idComp;
+        e.tipoEvento = TipoEvento.SONIDO;
 
-	public int getIdEvento() {
-		return idEvento;
-	}
+        e.sonido = sonido;
+        e.idSonido = (sonido != null ? sonido.getIdSonido() : null);
 
-	public void setIdEvento(int idEvento) {
-		this.idEvento = idEvento;
-	}
+        
+        e.tecla = (tecla != null && !tecla.isBlank()) ? tecla.substring(0, 1).toUpperCase() : null;
 
-	public int getIdComposicion() {
-		return idComposicion;
-	}
+        e.velocidad = velocidad;
+        return e;
+    }
 
-	public void setIdComposicion(int idComposicion) {
-		this.idComposicion = idComposicion;
-	}
+    public static Evento silencio(long tMs, int idComp) {
+        Evento e = new Evento();
+        e.tMs = tMs;
+        e.idComposicion = idComp;
+        e.tipoEvento = TipoEvento.SILENCIO;
 
-	public long gettMs() {
-		return tMs;
-	}
+        e.idSonido = null;
+        e.tecla = null;
+        e.velocidad = null;
+        e.sonido = null;
 
-	public void settMs(long tMs) {
-		this.tMs = tMs;
-	}
+        return e;
+    }
 
-	public TipoEvento getTipoEvento() {
-		return tipoEvento;
-	}
+    public int getIdEvento() {
+        return idEvento;
+    }
 
-	public void setTipoEvento(TipoEvento tipoEvento) {
-		this.tipoEvento = tipoEvento;
-	}
+    public void setIdEvento(int idEvento) {
+        this.idEvento = idEvento;
+    }
 
-	public Integer getIdSonido() {
-		return idSonido;
-	}
+    public int getIdComposicion() {
+        return idComposicion;
+    }
 
-	public void setIdSonido(Integer idSonido) {
-		this.idSonido = idSonido;
-	}
+    public void setIdComposicion(int idComposicion) {
+        this.idComposicion = idComposicion;
+    }
 
-	public String getTecla() {
-		return tecla;
-	}
+    public long gettMs() {
+        return tMs;
+    }
 
-	public void setTecla(String tecla) {
-		this.tecla = tecla;
-	}
+    public void settMs(long tMs) {
+        this.tMs = tMs;
+    }
 
-	public Integer getVelocidad() {
-		return velocidad;
-	}
+    public TipoEvento getTipoEvento() {
+        return tipoEvento;
+    }
 
-	public void setVelocidad(Integer velocidad) {
-		this.velocidad = velocidad;
-	}
+    public void setTipoEvento(TipoEvento tipoEvento) {
+        this.tipoEvento = tipoEvento;
+    }
 
-	public Sonido getSonido() {
-		return sonido;
-	}
+    public Integer getIdSonido() {
+        return idSonido;
+    }
 
-	public void setSonido(Sonido sonido) {
-		this.sonido = sonido;
-	}
+    public void setIdSonido(Integer idSonido) {
+        this.idSonido = idSonido;
+    }
 
-	@Override
-	public String toString() {
-		return "Evento{" + "idEvento=" + idEvento + ", idComp=" + idComposicion + ", tMs=" + tMs + ", tipoEvento=" + tipoEvento
-				+ ", idSonido=" + idSonido + ", tecla='" + tecla + '\'' + ", velocidad=" + velocidad + '}';
-	}
+    public String getTecla() {
+        return tecla;
+    }
+
+    public void setTecla(String tecla) {
+        this.tecla = tecla;
+    }
+
+    public Integer getVelocidad() {
+        return velocidad;
+    }
+
+    public void setVelocidad(Integer velocidad) {
+        this.velocidad = velocidad;
+    }
+
+    public Sonido getSonido() {
+        return sonido;
+    }
+
+    public void setSonido(Sonido sonido) {
+        this.sonido = sonido;
+        this.idSonido = (sonido != null ? sonido.getIdSonido() : null); // sincroniza FK
+    }
+
+    @Override
+    public String toString() {
+        return "Evento{" +
+                "idEvento=" + idEvento +
+                ", idComp=" + idComposicion +
+                ", tMs=" + tMs +
+                ", tipoEvento=" + tipoEvento +
+                ", idSonido=" + idSonido +
+                ", tecla='" + tecla + '\'' +
+                ", velocidad=" + velocidad +
+                '}';
+    }
 }

@@ -49,9 +49,7 @@ public class DrumKit {
         mapeos.add(mapeo);
     }
 
-    /**
-     * Devuelve el sonido asociado a una tecla en este kit, o null si no hay.
-     */
+   
     public Sonido obtenerSonidoPorTecla(char tecla) {
         if (mapeos == null)
             return null;

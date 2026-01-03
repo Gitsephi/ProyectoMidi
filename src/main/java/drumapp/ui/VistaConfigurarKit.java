@@ -29,21 +29,21 @@ public class VistaConfigurarKit {
     private final TableView<MapeoTeclado> tablaMapeos = new TableView<>();
     private ObservableList<MapeoTeclado> observableMapeos;
 
-    // ✅ ahora es atributo para poder refrescarlo con eventos
+  
     private final ComboBox<Sonido> comboSonidos = new ComboBox<>();
 
     public VistaConfigurarKit(Stage stage, DrumKit kit) {
         this.stage = stage;
         this.kit = kit;
 
-        // ✅ eventos
+       
         GestorEventos.alOcurrir(GestorEventos.KITS_CAMBIADOS, this::cargarMapeos);
         GestorEventos.alOcurrir(GestorEventos.SONIDOS_CAMBIADOS, () -> cargarComboSonidos(comboSonidos));
 
         Label titulo = new Label("Configurar Kit: " + kit.getNombre());
         titulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-        // ===== TABLA =====
+       
         TableColumn<MapeoTeclado, String> colTecla = new TableColumn<>("Tecla");
         colTecla.setPrefWidth(80);
         colTecla.setCellValueFactory(cd -> new SimpleStringProperty(String.valueOf(cd.getValue().getTecla())));
@@ -58,19 +58,19 @@ public class VistaConfigurarKit {
         tablaMapeos.getColumns().addAll(colTecla, colSonido);
         cargarMapeos();
 
-        // ===== FORM =====
+       
         TextField txtTecla = new TextField();
         txtTecla.setPromptText("Tecla");
         txtTecla.setPrefWidth(60);
 
-        // Solo 1 carácter
+       
         txtTecla.textProperty().addListener((obs, oldV, newV) -> {
             if (newV != null && newV.length() > 1) {
                 txtTecla.setText(newV.substring(0, 1));
             }
         });
 
-        // Combo sonidos (ya es atributo)
+      
         comboSonidos.setPromptText("Selecciona sonido");
         cargarComboSonidos(comboSonidos);
 
@@ -95,7 +95,7 @@ public class VistaConfigurarKit {
             btnEliminar.setDisable(newSel == null);
         });
 
-        // ===== ACCIONES =====
+       
         btnAnadir.setOnAction(e -> {
             String textoTecla = txtTecla.getText();
             Sonido sonidoSel = comboSonidos.getValue();

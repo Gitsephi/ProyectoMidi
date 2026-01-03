@@ -44,7 +44,7 @@ public class VistaSonidos {
 		Label titulo = new Label("Lista de sonidos");
 		titulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-		// Columnas
+		
 		TableColumn<Sonido, String> colNombre = new TableColumn<>("Nombre");
 		TableColumn<Sonido, Sonido.TipoSonido> colTipo = new TableColumn<>("Tipo");
 		TableColumn<Sonido, Integer> colNota = new TableColumn<>("Nota MIDI");
@@ -60,7 +60,7 @@ public class VistaSonidos {
 		colNota.setPrefWidth(90);
 		colRuta.setPrefWidth(180);
 
-		// Columna PLAY (icono por fila)
+		
 		TableColumn<Sonido, Void> colPlay = new TableColumn<>("");
 		colPlay.setPrefWidth(60);
 		colPlay.setCellFactory(tc -> new TableCell<>() {
@@ -92,7 +92,7 @@ public class VistaSonidos {
 					return;
 				}
 
-				// Opcional.. deshabilitar play si es ARCHIVO y no hay ruta
+				
 				Sonido s = getTableView().getItems().get(getIndex());
 				boolean disable = (s.getTipo() == Sonido.TipoSonido.ARCHIVO) &&
 						(s.getRutaArchivo() == null || s.getRutaArchivo().isBlank());
@@ -105,7 +105,7 @@ public class VistaSonidos {
 		tablaSonidos.getColumns().addAll(colNombre, colTipo, colNota, colRuta, colPlay);
 		cargarSonidos();
 
-		// Botones
+		
 		Button btnNuevoMidi = new Button("Nuevo Sonido MIDI");
 		btnNuevoMidi.setOnAction(e -> crearSonidoMidi());
 
@@ -115,7 +115,7 @@ public class VistaSonidos {
 		Button btnImportar = new Button("Importar Sonido");
 		btnImportar.setOnAction(e -> importarSonido());
 
-		// Con el helper
+	
 
 		Button btnVolver = HelpersGlobales.crearBotonVolver(stage, () -> {
 			pararClip();
@@ -134,7 +134,6 @@ public class VistaSonidos {
 		stage.show();
 	}
 
-	// metodos
 
 	private void cargarSonidos() {
 		try {
@@ -208,7 +207,7 @@ public class VistaSonidos {
 		}
 	}
 
-	private void importarSonido() { // mi metodo para sonidos locales
+	private void importarSonido() { 
 		FileChooser fileChooser = new FileChooser();
 		fileChooser.setTitle("Selecciona un archivo de sonido");
 		fileChooser.getExtensionFilters().add(
@@ -226,7 +225,7 @@ public class VistaSonidos {
 
 			var res = dialogo.showAndWait();
 			if (res.isEmpty())
-				return; // canceló
+				return; 
 
 			String nombre = res.get().trim();
 			if (nombre.isEmpty()) {
@@ -268,7 +267,7 @@ public class VistaSonidos {
 				return;
 			}
 
-			// ARCHIVO
+		
 			String ruta = s.getRutaArchivo();
 			if (ruta == null || ruta.isBlank()) {
 				HelperDialogos.advertencia("Advertencia", "Este sonido no tiene ruta de archivo");

@@ -13,6 +13,8 @@ public class GestorEventos {
 
     public static final String SONIDOS_CAMBIADOS = "SONIDOS_CAMBIADOS";
     public static final String KITS_CAMBIADOS = "KITS_CAMBIADOS";
+    public static final String COMPOSICIONES_CAMBIADAS = "COMPOSICIONES_CAMBIADAS";
+    public static final String EVENTOS_CAMBIADOS = "EVENTOS_CAMBIADOS";
 
     private static final Map<String, List<Runnable>> listeners = new HashMap<>();
 

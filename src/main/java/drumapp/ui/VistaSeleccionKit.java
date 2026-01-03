@@ -27,7 +27,7 @@ public class VistaSeleccionKit {
 
 		Label lSelecKit = new Label("Selecciona un kit:");
 
-		// Tabla
+	
 		TableColumn<DrumKit, String> colNombre = new TableColumn<>("Nombre");
 		colNombre.setPrefWidth(300);
 		colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
@@ -35,19 +35,20 @@ public class VistaSeleccionKit {
 
 		cargarKits();
 
-		// Botones
+		
 		Button btnNuevo = new Button("Nuevo Kit");
 		Button btnEditar = new Button("Editar Kit");
 		Button btnEliminar = new Button("Eliminar Kit");
 		Button btnTocar = new Button("Tocar Kit");
 		Button btnSonidos = new Button("Sonidos");
+		Button btnComposiciones = new Button("Composiciones");
 
-		// Al inicio los deshabilito(Isidoro)
+		
 		btnEditar.setDisable(true);
 		btnEliminar.setDisable(true);
 		btnTocar.setDisable(true);
 
-		// Deshabilito cuando es necesario
+	
 		tablaDrumkit.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
 			boolean haySeleccion = (newSel != null);
 			btnEditar.setDisable(!haySeleccion);
@@ -55,7 +56,7 @@ public class VistaSeleccionKit {
 			btnTocar.setDisable(!haySeleccion);
 		});
 
-		// ACCIONES//
+	
 
 		btnNuevo.setOnAction(e -> crearKit());
 
@@ -120,9 +121,10 @@ public class VistaSeleccionKit {
 		});
 
 		btnSonidos.setOnAction(e -> Navegador.irSonidos(stage));
+		btnComposiciones.setOnAction(e -> Navegador.irComposiciones(stage));
 
-		// LAYOUT
-		HBox hbox = new HBox(10, btnNuevo, btnEditar, btnEliminar, btnTocar, btnSonidos);
+
+		HBox hbox = new HBox(10, btnNuevo, btnEditar, btnEliminar, btnTocar, btnSonidos, btnComposiciones);
 		hbox.setPadding(new Insets(10));
 
 		VBox root = new VBox(10, lSelecKit, tablaDrumkit, hbox);

@@ -27,6 +27,6 @@ public class Navegador {
 	}
 
 	public static void irComposiciones(Stage stage) {
-
+       new VistaComposiciones(stage);
 	}
 }

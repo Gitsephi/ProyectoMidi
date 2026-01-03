@@ -9,7 +9,7 @@ public class Composicion {
 	private String nombre;
 	private int tempo=120;
 	private String fechaCreacion;
-	private int idKit; //FK a T_Kit_Sonidos puede ser null
+	private Integer idKit; //FK a T_Kit_Sonidos puede ser null
 	
 	private List <Evento>eventos= new ArrayList<>();
 	
@@ -51,11 +51,11 @@ public class Composicion {
 		this.fechaCreacion = fechaCreacion;
 	}
 
-	public int getIdKit() {
+	public Integer getIdKit() {
 		return idKit;
 	}
 
-	public void setIdKit(int idKit) {
+	public void setIdKit(Integer idKit) {
 		this.idKit = idKit;
 	}
 
