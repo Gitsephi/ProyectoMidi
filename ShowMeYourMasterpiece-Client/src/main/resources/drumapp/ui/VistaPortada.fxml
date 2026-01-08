@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="40.0"
+	style="-fx-background-color: radial-gradient(center 50% 35%, radius 75%, #2a0040 0%, #0a1733 55%, #0b0b0b 100%);"
+	xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+	fx:controller="drumapp.ui.VistaPortadaController">
+	<children>
+		<ImageView fx:id="imagenLogo" fitHeight="250.0"
+			fitWidth="250.0" pickOnBounds="true" preserveRatio="true">
+			<image>
+				<Image url="@logo.png" />
+			</image>
+			<effect>
+				<DropShadow spread="0.2" />
+			</effect>
+		</ImageView>
+		<Label fx:id="lblTitulo" text="Show Me Your Masterpiece"
+			textFill="WHITE">
+			<font>
+				<Font name="Bodoni MT Condensed" size="36.0" />
+			</font>
+		</Label>
+		<Button fx:id="btnEmpezar" mnemonicParsing="false"
+			onAction="#onEmpezarClick"
+			style="-fx-background-color: #00a8ff; -fx-text-fill: white; -fx-background-radius: 20; -fx-padding: 10 30;"
+			text="EMPEZAR">
+			<font>
+				<Font name="Segoe UI Bold" size="18.0" />
+			</font>
+			<cursor>
+				<!-- javafx.scene.Cursor.HAND is not directly supported in FXML 11 without 
+					import, using style works better generally or code -->
+			</cursor>
+		</Button>
+	</children>
+	<padding>
+		<Insets bottom="50.0" left="50.0" right="50.0" top="50.0" />
+	</padding>
+</VBox>
