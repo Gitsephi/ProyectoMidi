@@ -30,21 +30,18 @@ public class HelpersGlobales {
 		return new Image(HelpersGlobales.class.getResourceAsStream(ruta));
 	}
 
-	
-
 	public static void estilizarBoton(Button b) {
 		String estiloBase = "-fx-background-color: #333333; -fx-text-fill: white; -fx-font-family: 'Segoe UI'; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: hand;";
 		String estiloHover = "-fx-background-color: #505050; -fx-text-fill: white; -fx-font-family: 'Segoe UI'; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: hand;";
 		String estiloDisabled = "-fx-background-color: #cccccc; -fx-text-fill: #666666; -fx-font-family: 'Segoe UI'; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: default;";
 
 		b.setStyle(b.isDisabled() ? estiloDisabled : estiloBase);
+		b.setMinWidth(Region.USE_PREF_SIZE);
 
-		
 		b.disabledProperty().addListener((obs, oldVal, newVal) -> {
 			b.setStyle(newVal ? estiloDisabled : estiloBase);
 		});
 
-		
 		b.setOnMouseEntered(e -> {
 			if (!b.isDisabled())
 				b.setStyle(estiloHover);

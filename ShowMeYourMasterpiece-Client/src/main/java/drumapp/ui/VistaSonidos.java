@@ -33,7 +33,7 @@ public class VistaSonidos {
 	private TableView<Sonido> tablaSonidos = new TableView<>();
 
 	private final MidiPlayer midi = new MidiPlayer();
-	private Clip clipActual; // para parar el anterior si vuelves a darle play
+	private Clip clipActual; // para parar el anterior si vuelvo a darle play
 
 	private final Image imgReproducir = HelpersGlobales.cargarImagen("/Iconos/Reproductor.png");
 
@@ -82,10 +82,10 @@ public class VistaSonidos {
 			}
 
 			@Override
-			protected void updateItem(Void item, boolean empty) {
-				super.updateItem(item, empty);
+			protected void updateItem(Void item, boolean vacio) {
+				super.updateItem(item, vacio);
 
-				if (empty) {
+				if (vacio) {
 					setGraphic(null);
 					return;
 				}

@@ -6,7 +6,7 @@ import java.sql.Statement;
 
 public class InicializadorBD {
 
-	public static void crearTablasSiNoExisten() throws SQLException { // PENDIENTE HACER SISTEMA DE MIGRACIONES
+	public static void crearTablasSiNoExisten() throws SQLException { 
 
 	    String[] sqls = {
 	        """

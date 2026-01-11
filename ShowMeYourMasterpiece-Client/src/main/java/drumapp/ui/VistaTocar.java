@@ -44,6 +44,7 @@ public class VistaTocar {
 	private Button btnGrabar;
 	private Button btnParar;
 	private Button btnGuardar;
+	private Button btnSilenciar;
 	private Spinner<Integer> spinnerTempo; // Selector de BPM
 	private CheckBox checkMetronomo; // Checkbox para activar/desactivar sonido
 	private ScheduledExecutorService scheduler; // Para el metrónomo
@@ -53,6 +54,9 @@ public class VistaTocar {
 	public VistaTocar(Stage stage, DrumKit kit) {
 		this.kit = kit;
 		this.midi = new MidiPlayer();
+
+		// Precargo todos los sonidos tipo ARCHIVO del kit para reducir latencia
+		precargarSonidosDelKit();
 
 		Label titulo = new Label("Tocando kit: " + kit.getNombre());
 		HelpersGlobales.estilizarLabelTitulo(titulo);
@@ -90,6 +94,10 @@ public class VistaTocar {
 		btnGuardar = new Button("Guardar");
 		HelpersGlobales.estilizarBoton(btnGuardar);
 
+		btnSilenciar = new Button("Silenciar");
+		HelpersGlobales.estilizarBoton(btnSilenciar);
+		btnSilenciar.setOnAction(e -> ReproductorAudioHelper.detenerTodo());
+
 		btnParar.setDisable(true);
 		btnGuardar.setDisable(true);
 
@@ -110,6 +118,7 @@ public class VistaTocar {
 		btnParar.setOnAction(e -> {
 			grabando = false;
 			detenerMetronomo();
+			ReproductorAudioHelper.detenerTodo();
 
 			btnGrabar.setDisable(false);
 			btnParar.setDisable(true);
@@ -127,11 +136,13 @@ public class VistaTocar {
 			grabando = false;
 			detenerMetronomo();
 			midi.close();
+			ReproductorAudioHelper.detenerTodo();
 			Navegador.irSeleccionKit(stage);
 		});
 		HelpersGlobales.estilizarBoton(btnVolver);
 
 		HBox barraControl = new HBox(10, lblBpm, spinnerTempo, checkMetronomo, btnGrabar, btnParar, btnGuardar,
+				btnSilenciar,
 				btnVolver);
 		barraControl.setPadding(new Insets(10));
 		barraControl.setStyle("-fx-alignment: center-left;");
@@ -160,7 +171,7 @@ public class VistaTocar {
 
 		root.getChildren().add(raizEscena);
 
-		Scene scene = new Scene(root, 700, 500);
+		Scene scene = new Scene(root, 900, 550);
 
 		scene.setOnKeyPressed(e -> {
 			String textoTecla = e.getText();
@@ -179,7 +190,7 @@ public class VistaTocar {
 
 			if (grabando) {
 				long ahoraMs = System.currentTimeMillis();
-				long tMs = ahoraMs - inicioGrabacion; //calculo el tiempo 
+				long tMs = ahoraMs - inicioGrabacion; // calculo el tiempo
 
 				Evento ev = Evento.sonido(tMs, 0, sonido, String.valueOf(tecla), null); // creo el evento de tiempo
 				eventosGrabados.add(ev);
@@ -193,6 +204,15 @@ public class VistaTocar {
 		stage.show();
 
 		raizEscena.requestFocus();
+	}
+
+	private void precargarSonidosDelKit() {
+		for (MapeoTeclado m : kit.getMapeos()) {
+			Sonido s = m.getSonido();
+			if (s != null && s.getTipo() == Sonido.TipoSonido.ARCHIVO && s.getRutaArchivo() != null) {
+				ReproductorAudioHelper.precargarAudio(s.getRutaArchivo());
+			}
+		}
 	}
 
 	private void reproducir(Sonido sonido) {

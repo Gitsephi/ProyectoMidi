@@ -55,11 +55,11 @@ public class VistaSeleccionKit {
 		btnEliminar.setDisable(true);
 		btnTocar.setDisable(true);
 
-		tablaDrumkit.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-			boolean haySeleccion = (newSel != null);
-			btnEditar.setDisable(!haySeleccion);
-			btnEliminar.setDisable(!haySeleccion);
-			btnTocar.setDisable(!haySeleccion);
+		tablaDrumkit.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionada) -> {
+			boolean hayAlgoSeleccionado = (seleccionada != null);
+			btnEditar.setDisable(!hayAlgoSeleccionado);
+			btnEliminar.setDisable(!hayAlgoSeleccionado);
+			btnTocar.setDisable(!hayAlgoSeleccionado);
 		});
 
 		btnNuevo.setOnAction(e -> crearKit());

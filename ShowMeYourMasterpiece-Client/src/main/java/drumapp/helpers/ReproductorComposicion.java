@@ -20,37 +20,44 @@ public class ReproductorComposicion {
         return reproduciendo;
     }
 
-    
     public void reproducir(List<Evento> eventos, int tempo, Runnable r) {
-        if (eventos == null || eventos.isEmpty()) return;
+        if (eventos == null || eventos.isEmpty())
+            return;
 
         parar();
 
         timeline = new Timeline();
         reproduciendo = true;
 
-        long maxT = 0;
+        long duracionTotal = 0;
 
         for (Evento e : eventos) {
-            if (e == null) continue;
+            if (e == null)
+                continue;
 
-            long t = e.gettMs();
-            if (t > maxT) maxT = t;
+            long momentoEvento = e.gettMs();
+            if (momentoEvento > duracionTotal)
+            	duracionTotal = momentoEvento;
 
-            KeyFrame kf = new KeyFrame(Duration.millis(t), ae -> ejecutarEvento(e));
+            KeyFrame kf = new KeyFrame(Duration.millis(momentoEvento), ae -> ejecutarEvento(e)); // marca de tiempo
             timeline.getKeyFrames().add(kf);
         }
 
-        KeyFrame fin = new KeyFrame(Duration.millis(maxT + 30), ae -> {
-            parar();
-            if (r != null) Platform.runLater(r);
+        KeyFrame finAccion = new KeyFrame(Duration.millis(duracionTotal + 30), ae -> {
+            detenerReproduccion(false);
+            if (r != null)
+                Platform.runLater(r);
         });
-        timeline.getKeyFrames().add(fin);
+        timeline.getKeyFrames().add(finAccion);
 
         timeline.playFromStart();
     }
 
     public void parar() {
+        detenerReproduccion(true);
+    }
+
+    private void detenerReproduccion(boolean cortarAudio) {
         reproduciendo = false;
 
         if (timeline != null) {
@@ -58,28 +65,36 @@ public class ReproductorComposicion {
             timeline.getKeyFrames().clear();
             timeline = null;
         }
+
+        if (cortarAudio) {
+            ReproductorAudioHelper.detenerTodo();
+        }
     }
 
     private void ejecutarEvento(Evento evento) {
-        if (evento == null) return;
+        if (evento == null)
+            return;
 
         if (evento.getTipoEvento() == Evento.TipoEvento.SILENCIO) {
             return;
         }
 
         Sonido s = evento.getSonido();
-        if (s == null) return;
+        if (s == null)
+            return;
 
         if (s.getTipo() == Sonido.TipoSonido.MIDI) {
             Integer nota = s.getNotaMidi();
-            if (nota == null) return;
+            if (nota == null)
+                return;
             midi.reproducirInstrumento(nota);
             return;
         }
 
         if (s.getTipo() == Sonido.TipoSonido.ARCHIVO) {
             String ruta = s.getRutaArchivo();
-            if (ruta == null || ruta.isBlank()) return;
+            if (ruta == null || ruta.isBlank())
+                return;
             ReproductorAudioHelper.reproducirAudio(ruta);
         }
     }

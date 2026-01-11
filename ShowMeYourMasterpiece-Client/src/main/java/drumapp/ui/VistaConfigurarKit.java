@@ -60,9 +60,9 @@ public class VistaConfigurarKit {
         txtTecla.setPromptText("Tecla");
         txtTecla.setPrefWidth(60);
 
-        txtTecla.textProperty().addListener((obs, oldV, newV) -> {
-            if (newV != null && newV.length() > 1) {
-                txtTecla.setText(newV.substring(0, 1));
+        txtTecla.textProperty().addListener((obs, anterior, seleccionada) -> {
+            if (seleccionada != null && seleccionada.length() > 1) {
+                txtTecla.setText(seleccionada.substring(0, 1));
             }
         });
 
@@ -71,16 +71,16 @@ public class VistaConfigurarKit {
 
         comboSonidos.setCellFactory(lv -> new ListCell<>() {
             @Override
-            protected void updateItem(Sonido item, boolean empty) {
-                super.updateItem(item, empty);
-                setText((empty || item == null) ? "" : item.getNombre());
+            protected void updateItem(Sonido item, boolean vacio) {
+                super.updateItem(item, vacio);
+                setText((vacio || item == null) ? "" : item.getNombre());
             }
         });
         comboSonidos.setButtonCell(new ListCell<>() {
             @Override
-            protected void updateItem(Sonido item, boolean empty) {
-                super.updateItem(item, empty);
-                setText((empty || item == null) ? "" : item.getNombre());
+            protected void updateItem(Sonido item, boolean vacio) {
+                super.updateItem(item, vacio);
+                setText((vacio || item == null) ? "" : item.getNombre());
             }
         });
 
@@ -90,8 +90,9 @@ public class VistaConfigurarKit {
         HelpersGlobales.estilizarBoton(btnEliminar);
         btnEliminar.setDisable(true);
 
-        tablaMapeos.getSelectionModel().selectedItemProperty().addListener((o, oldSel, newSel) -> {
-            btnEliminar.setDisable(newSel == null);
+        tablaMapeos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionada) -> {
+            boolean hayAlgoSeleccionado = (seleccionada != null);
+            btnEliminar.setDisable(!hayAlgoSeleccionado);
         });
 
         btnAnadir.setOnAction(e -> {

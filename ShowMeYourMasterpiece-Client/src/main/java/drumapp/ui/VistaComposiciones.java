@@ -62,10 +62,10 @@ public class VistaComposiciones {
         HelpersGlobales.estilizarBoton(btnParar);
         HelpersGlobales.estilizarBoton(btnVolver);
 
-        tabla.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-            boolean sel = newSel != null;
-            btnReproducir.setDisable(!sel);
-            btnEliminar.setDisable(!sel);
+        tabla.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionada) -> {
+            boolean hayAlgoSeleccionado = seleccionada != null;
+            btnReproducir.setDisable(!hayAlgoSeleccionado);
+            btnEliminar.setDisable(!hayAlgoSeleccionado);
         });
 
         btnReproducir.setOnAction(e -> {
